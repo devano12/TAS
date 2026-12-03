@@ -32,7 +32,7 @@ const tugasSchema = new mongoose.Schema(
     deadline: { type: Date, required: true },
     submissions: [submissionSchema],
   },
-  { timestamps: true }
+  { timestamps: true, collection: "tugas" }
 );
 
 module.exports = mongoose.model("Tugas", tugasSchema);

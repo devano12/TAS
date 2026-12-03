@@ -8,7 +8,7 @@ const periodeSchema = new mongoose.Schema(
     semester: { type: String, enum: ["Ganjil", "Genap", "Antara"], required: true },
     is_active: { type: Boolean, default: false },
   },
-  { timestamps: true }
+  { timestamps: true, collection: "periode" }
 );
 
 module.exports = mongoose.model("Periode", periodeSchema);

@@ -16,7 +16,7 @@ const dosenSchema = new mongoose.Schema(
       default: null,
     },
   },
-  { timestamps: true }
+  { timestamps: true, collection: "dosen" }
 );
 
 module.exports = mongoose.model("Dosen", dosenSchema);

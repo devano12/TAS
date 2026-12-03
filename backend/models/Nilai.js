@@ -33,7 +33,7 @@ const nilaiSchema = new mongoose.Schema(
       required: true,
     },
   },
-  { timestamps: true }
+  { timestamps: true, collection: "nilai" }
 );
 
 module.exports = mongoose.model("Nilai", nilaiSchema);

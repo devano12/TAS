@@ -11,7 +11,7 @@ const mataKuliahSchema = new mongoose.Schema(
       required: true,
     },
   },
-  { timestamps: true }
+  { timestamps: true, collection: "mata_kuliah" }
 );
 
 module.exports = mongoose.model("MataKuliah", mataKuliahSchema);

@@ -28,7 +28,7 @@ const jadwalSchema = new mongoose.Schema(
     ruang: { type: String, required: true, trim: true },
     kuota: { type: Number, default: 40, min: 1 },
   },
-  { timestamps: true }
+  { timestamps: true, collection: "jadwal" }
 );
 
 module.exports = mongoose.model("Jadwal", jadwalSchema);

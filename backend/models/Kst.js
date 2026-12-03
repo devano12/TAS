@@ -23,7 +23,7 @@ const kstSchema = new mongoose.Schema(
       default: "Terdaftar",
     },
   },
-  { timestamps: true }
+  { timestamps: true, collection: "kst" }
 );
 
 // Cegah mahasiswa mengambil jadwal kelas yang sama dua kali

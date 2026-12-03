@@ -10,7 +10,7 @@ const prodiSchema = new mongoose.Schema(
       required: true,
     },
   },
-  { timestamps: true }
+  { timestamps: true, collection: "prodi" }
 );
 
 module.exports = mongoose.model("Prodi", prodiSchema);

@@ -17,7 +17,7 @@ const mahasiswaSchema = new mongoose.Schema(
       default: null,
     },
   },
-  { timestamps: true }
+  { timestamps: true, collection: "mahasiswa" }
 );
 
 module.exports = mongoose.model("Mahasiswa", mahasiswaSchema);
