@@ -13,9 +13,9 @@ const CONFIGS = {
       { name: "role", label: "Role", type: "select", options: ["admin", "dosen", "mahasiswa"], required: true },
     ],
     columns: [
-      { label: "Nama", render: (r) => r.name },
-      { label: "Email", render: (r) => r.email },
-      { label: "Role", render: (r) => r.role.toUpperCase() },
+      { label: "Nama", render: (r) => r.name || "-" },
+      { label: "Email", render: (r) => r.email || "-" },
+      { label: "Role", render: (r) => (r.role ? r.role.toUpperCase() : "-") },
     ],
   },
   fakultas: {
@@ -149,6 +149,7 @@ const MasterDataPage = () => {
   const cfg = CONFIGS[resource];
 
   const [rows, setRows] = useState([]);
+  const [loadedResource, setLoadedResource] = useState("");
   const [relOptions, setRelOptions] = useState({});
   const [form, setForm] = useState({});
   const [editing, setEditing] = useState(null);
@@ -168,10 +169,12 @@ const MasterDataPage = () => {
   const loadAll = async () => {
     if (!cfg) return;
     setIsLoading(true);
+    setRows([]);
     setError("");
     try {
       const mainRes = await api.get(cfg.endpoint);
       setRows(mainRes.data.data || []);
+      setLoadedResource(resource);
 
       if (cfg.relations) {
         const entries = await Promise.all(
@@ -386,7 +389,7 @@ const MasterDataPage = () => {
           </h2>
         </div>
 
-        {isLoading ? (
+        {isLoading || loadedResource !== resource ? (
           <div className="p-6 text-center text-sm text-slate-500">Memuat data...</div>
         ) : rows.length === 0 ? (
           <div className="p-6 text-center text-sm text-slate-500">Belum ada data.</div>

@@ -1,51 +1,69 @@
-# Panduan Pemahaman Kode & Responsi Individu (Bagian 10 — Integritas Akademik)
+# Panduan Pemahaman Kode, Alur Keterkaitan & Responsi Individu
 
-Dokumen ini khusus untuk pegangan **Devano Saputra (672023039)** dan **Joan Hammed. S (672023211)** agar mampu menjelaskan alur program, struktur kode, dan keputusan rancangan saat demonstrasi & responsi individu.
-
----
-
-## 1. Alur Besar Sistem (End-to-End)
-1. **React (`frontend`)** tidak pernah mengakses MongoDB secara langsung.
-2. Semua interaksi (login, CRUD master, isi KST, tugas, nilai) dikirim melalui **Axios (`src/services/api.jsx`)** ke **Express REST API (`backend/server.js`)**.
-3. **Request Interceptor** di `api.jsx` otomatis menempelkan header `Authorization: Bearer <token>` dari `localStorage`.
-4. Di backend, **`middleware/authMiddleware.js`** memverifikasi JWT (`jwt.verify`) dan **`authorizeRoles(...)`** mengecek hak akses (`admin` / `dosen` / `mahasiswa`).
-5. Route memvalidasi aturan bisnis akademik lalu membaca/menulis ke **MongoDB Atlas (`TR_SIAKAD`)** melalui **Mongoose Models**, lalu mengembalikan JSON.
+Pegangan resmi **Devano Saputra (672023039)** & **Joan Hammed. S (672023211)** untuk demonstrasi dan responsi individu (Bagian 10 — Integritas Akademik).
 
 ---
 
-## 2. Keputusan Rancangan Database (Sering Ditanya Dosen!)
-- **Kenapa pakai Reference (`ObjectId`) antar 11 collection?**
-  Karena data akademik saling terkait (Fakultas → Prodi → Mahasiswa/Dosen/MK → Jadwal → KST → Nilai). Jika nama Fakultas atau Mata Kuliah diubah, semua relasi otomatis ikut berubah saat `populate()`, tanpa duplikasi data.
-- **Kenapa `Tugas.submissions` pakai Embedded Array?**
-  Karena pengumpulan tugas selalu dibuka bersamaan dengan detail tugasnya. Menyimpan array `submissions` di dalam dokumen `Tugas` membuat query lebih cepat dan sederhana, sambil tetap menyimpan `mahasiswa_id` (reference ke `Mahasiswa`).
-- **Bagaimana menjaga konsistensi data?**
-  1. `Fakultas` tidak boleh dihapus jika masih punya `Prodi` (`fakultasRoutes.js`).
-  2. `Jadwal` dicek agar tidak bentrok ruang + hari + jam di periode yang sama (`jadwalRoutes.js`).
-  3. `Kst` punya `unique index` pada `{ mahasiswa_id: 1, jadwal_id: 1 }` agar mahasiswa tidak bisa ambil kelas yang sama 2 kali, plus pengecekan `kuota` (`kstRoutes.js`).
-  4. `Tugas` (`POST /:id/submit`) mengecek `Kst.exists({ mahasiswa_id, jadwal_id })` agar hanya peserta kelas yang boleh mengumpulkan tugas.
-  5. `Nilai` memakai `kst_id` (`unique: true`) sehingga 1 peserta KST punya tepat 1 nilai per jadwal & periode, dengan perhitungan otomatis di backend (`0.3*tugas + 0.3*uts + 0.4*uas`).
+## 1. Pembagian Pekerjaan (Jujur & Jelas)
+- **Devano Saputra (`672023039`) — Full-Stack Developer & Deployment:**
+  - Implementasi **Backend** (`server.js`, `authMiddleware.js`, 11 model Mongoose, 12 route REST API, `seed.js`).
+  - Implementasi **Frontend React** (`api.jsx`, `ProtectedRoute`, `AppLayout`, `Login`, `Dashboard`, `MasterDataPage`, `KstPage`, `TugasPage`, `NilaiPage`).
+  - Integrasi **MongoDB Atlas (`TR_SIAKAD`)**, manajemen **Git/GitHub (`devano12/TAS`)**, dan **Deployment** (Vercel & Cloudflare Pages).
+- **Joan Hammed. S (`672023211`) — Analyst, SRS & QA Testing:**
+  - Memberi ide & merancang alur proses akademik SIAKAD.
+  - Menyusun & memverifikasi dokumen **SRS** (`FR-01`–`FR-12`, NFR, Use Case, ERD, aturan bisnis).
+  - Melakukan **pengujian fungsional (`TC-01`–`TC-12`)**, uji alur FR di frontend, dan pengujian endpoint di **Postman**.
 
 ---
 
-## 3. Pembagian Fokus Responsi (Devano & Joan)
-- **Devano (672023039):**
-  - `backend/server.js`, `middleware/authMiddleware.js`, `models/*`, `seed.js`
-  - `routes/authRoutes.js`, `routes/fakultasRoutes.js`, `routes/prodiRoutes.js`, `routes/jadwalRoutes.js`, `routes/kstRoutes.js`
-  - `frontend/src/services/api.jsx`, `ProtectedRoute.jsx`, `AppLayout.jsx`, `MasterDataPage.jsx`, `KstPage.jsx`
-  - Deployment: MongoDB Atlas + PM2 + Cloudflare Tunnel / Cloudflare Pages
-- **Joan (672023211):**
-  - Dokumen SRS (`SRS_SIAKAD_PBP_2026.docx`), Use Case, ERD, Test Case (`TC-01` s/d `TC-12`), Postman Collection
-  - `routes/tugasRoutes.js`, `routes/nilaiRoutes.js`
-  - `frontend/src/pages/DashboardPage.jsx`, `TugasPage.jsx`, `NilaiPage.jsx`
+## 2. Peta Alur Keterkaitan Data (Siapa Nyambung ke Siapa)
+
+```
+Fakultas ──(1:N)──> Prodi ──(1:N)──> Mahasiswa ──(1:N)──> KST ──(1:1)──> Nilai
+                      │                                    ▲
+                      ├──(1:N)──> Dosen ─────────┐         │
+                      │                          ▼         │
+                      └──(1:N)──> MataKuliah ─> Jadwal ────┴──(1:N)──> Tugas (submissions[])
+                                                 ▲
+Periode ───────────────────────(1:N)─────────────┘
+
+User ──(1:1 via user_id/email)──> Mahasiswa / Dosen (untuk login sesuai role)
+```
+
+Penjelasan singkat tiap sambungan:
+1. **Fakultas → Prodi:** 1 Fakultas punya banyak Prodi (`Prodi.fakultas_id`). Fakultas **tidak bisa dihapus** jika masih punya Prodi.
+2. **Prodi → Mahasiswa, Dosen, MataKuliah:** Semua mengacu ke `prodi_id` agar tahu masuk prodi mana.
+3. **MataKuliah + Dosen + Periode → Jadwal:** Jadwal menggabungkan 3 master itu (`mata_kuliah_id`, `dosen_id`, `periode_id`) + hari, jam, ruang, kuota. Backend menolak jika **ruang + hari + jam_mulai + periode** bentrok.
+4. **Mahasiswa + Jadwal (+ Periode) → KST:** Pengambilan kelas oleh mahasiswa (`mahasiswa_id`, `jadwal_id`, `periode_id`). Ada `unique index (mahasiswa_id, jadwal_id)` supaya tidak bisa ambil kelas yang sama 2x, plus cek kuota kelas.
+5. **Jadwal → Tugas (berisi `submissions[]`):** Tugas menempel ke `jadwal_id`. Saat submit tugas, backend cek `Kst.exists({ mahasiswa_id, jadwal_id })` — hanya peserta KST kelas itu yang boleh mengumpulkan.
+6. **KST → Nilai:** Nilai menempel ke `kst_id` (`unique: true`), otomatis membawa `mahasiswa_id`, `jadwal_id`, `periode_id`. Backend menghitung `nilai_akhir = 0.3*tugas + 0.3*uts + 0.4*uas` dan menentukan `grade` (A–E).
+7. **User → Login (JWT):** Menyimpan `email`, `password` (hash `bcryptjs`), dan `role` (`admin` / `dosen` / `mahasiswa`).
 
 ---
 
-## 4. Contoh Pertanyaan Dosen & Jawaban Singkat
-1. **"Kenapa `MasterDataPage.jsx` cuma 1 file untuk 8 data master?"**
-   Agar tidak ada duplikasi kode form & tabel CRUD. Perbedaan kolom, endpoint API, dan dropdown relasi diatur lewat objek `CONFIGS` berdasarkan parameter URL `/master/:resource`.
-2. **"Apa bedanya `authMiddleware` dan `authorizeRoles`?"**
-   `authMiddleware` mengecek **autentikasi** (apakah token JWT valid → `401` jika tidak), sedangkan `authorizeRoles("admin")` mengecek **otorisasi** (apakah role user diizinkan → `403` jika bukan admin).
-3. **"Di mana rumus perhitungan nilai akhir & grade dilakukan?"**
-   Di backend (`routes/nilaiRoutes.js`), bukan di frontend, supaya tidak bisa dimanipulasi dari browser dan konsisten meskipun diakses lewat Postman.
-4. **"Bagaimana kalau aplikasi dijalankan ulang, apakah data hilang?"**
-   Tidak, karena semua data tersimpan persisten di **MongoDB Atlas (`TR_SIAKAD`)** dan dapat diinisialisasi ulang kapan saja dengan `npm run seed`.
+## 3. Peta Alur Request di Kode (Dari Klik Tombol sampai Database)
+
+1. **User klik di Browser (`frontend/src/pages/*`):**
+   - Halaman dilindungi oleh **`ProtectedRoute.jsx`** (cek `token` di `localStorage` dan `allowedRoles`).
+2. **Kirim Request lewat `frontend/src/services/api.jsx`:**
+   - Mengarah ke `VITE_API_URL` (`https://tas-flame.vercel.app/api`).
+   - **Axios Request Interceptor** otomatis menyisipkan header `Authorization: Bearer <token>`.
+3. **Masuk ke `backend/server.js`:**
+   - `cors()` mengizinkan request dari domain frontend (Vercel/Cloudflare).
+   - `connectDB()` memastikan koneksi ke **MongoDB Atlas (`TR_SIAKAD`)** aktif.
+   - Request diarahkan ke file route terkait (`/api/fakultas`, `/api/kst`, dll.).
+4. **Dicegat `backend/middleware/authMiddleware.js`:**
+   - **`authMiddleware`** → verifikasi JWT (`jwt.verify`), ambil user dari DB, simpan di `req.user` (jika tidak valid → `401`).
+   - **`authorizeRoles("admin")`** → cek `req.user.role` (jika tidak sesuai → `403`).
+5. **Diproses di `backend/routes/*.js` → `backend/models/*.js` → MongoDB Atlas:**
+   - Validasi input & aturan bisnis → simpan/ambil data di collection MongoDB (`user`, `fakultas`, `prodi`, `mahasiswa`, `dosen`, `mata_kuliah`, `periode`, `jadwal`, `kst`, `tugas`, `nilai`) → kirim respon JSON ke React.
+
+---
+
+## 4. Contoh Pertanyaan Dosen & Jawaban Cepat
+- **T: Kenapa pakai Reference (`ObjectId`) di MongoDB tapi `Tugas.submissions` pakai Embedded?**
+  **J:** Data master & KST/Nilai saling berelasi banyak arah, jadi pakai Reference agar tidak duplikat. Sedangkan `submissions` selalu tampil bersama tugasnya, jadi Embedded lebih cepat dibaca.
+- **T: Di mana cek bentrok jadwal & rumus nilai akhir?**
+  **J:** Di backend (`jadwalRoutes.js` & `nilaiRoutes.js`), bukan di frontend, supaya aman tidak bisa diakali dari browser.
+- **T: Bagaimana cara kerja role `admin`, `dosen`, `mahasiswa`?**
+  **J:** Di frontend `AppLayout` & `ProtectedRoute` menyembunyikan menu yang bukan haknya; di backend `authorizeRoles` tetap mengunci endpoint API agar tidak bisa ditembak lewat Postman.
