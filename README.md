@@ -1,6 +1,7 @@
 # SIAKAD FTI UKSW — Tugas Rancang PBP 2026
 
 Aplikasi **Sistem Informasi Akademik (SIAKAD)** berbasis web dengan arsitektur terpisah antara **Frontend (React + Vite + Tailwind CSS)** dan **Backend (Express.js + MongoDB Atlas + JWT)**.
+Dan ini merupakn Kloning dari tugas 9-11
 
 ## Anggota Kelompok
 1. **Devano Saputra** — `672023039`
@@ -45,8 +46,7 @@ npm run dev    # Jalan di http://localhost:5173
 - **Frontend:** Cloudflare Pages (Root directory: `frontend`, Build command: `npm run build`, Output directory: `dist`, Env: `VITE_API_URL=<URL_TUNNEL_BACKEND>`)
 
 ## Berkas Dokumentasi (`docs/`)
-- `docs/SRS_SIAKAD_PBP_2026.docx` — Dokumen SRS lengkap (7 bagian + Pembagian Kerja)
+- `docs/SRS_SIAKAD_PBP_2026_FINAL.docx` — Dokumen SRS lengkap (7 bagian + Pembagian Kerja)
 - `docs/ERD_SIAKAD.png` — Diagram Collection / ERD 11 entitas
 - `docs/UseCase_SIAKAD.png` — Use Case Diagram
 - `docs/SIAKAD_Postman_Collection.json` — Koleksi pengujian API Postman
-- `docs/PANDUAN_RESPONSI_INDIVIDU.md` — Panduan pemahaman kode & tanya-jawab responsi
