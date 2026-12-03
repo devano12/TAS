@@ -4,10 +4,10 @@ import AppLayout from "./layouts/AppLayout";
 
 import LoginPage from "./pages/LoginPage";
 import DashboardPage from "./pages/DashboardPage";
-import PosPage from "./pages/PosPage";
-import CategoriesPage from "./pages/CategoriesPage";
-import ProductsPage from "./pages/ProductsPage";
-import TransactionsPage from "./pages/TransactionsPage";
+import MasterDataPage from "./pages/MasterDataPage";
+import KstPage from "./pages/KstPage";
+import TugasPage from "./pages/TugasPage";
+import NilaiPage from "./pages/NilaiPage";
 
 const App = () => {
   return (
@@ -18,12 +18,12 @@ const App = () => {
         <Route element={<AppLayout />}>
           <Route index element={<Navigate to="/dashboard" replace />} />
           <Route path="/dashboard" element={<DashboardPage />} />
-          <Route path="/pos" element={<PosPage />} />
-          <Route path="/transactions" element={<TransactionsPage />} />
+          <Route path="/kst" element={<KstPage />} />
+          <Route path="/tugas" element={<TugasPage />} />
+          <Route path="/nilai" element={<NilaiPage />} />
 
-          <Route element={<ProtectedRoute adminOnly />}>
-            <Route path="/categories" element={<CategoriesPage />} />
-            <Route path="/products" element={<ProductsPage />} />
+          <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
+            <Route path="/master/:resource" element={<MasterDataPage />} />
           </Route>
         </Route>
       </Route>

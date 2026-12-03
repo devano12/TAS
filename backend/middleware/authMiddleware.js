@@ -4,40 +4,34 @@ const User = require("../models/User");
 async function authMiddleware(req, res, next) {
   try {
     const authHeader = req.headers.authorization;
-
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
-      return res.status(401).json({
-        message: "No token provided",
-      });
+      return res.status(401).json({ message: "Token tidak ditemukan" });
     }
 
     const token = authHeader.split(" ")[1];
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
     const user = await User.findById(decoded.id).select("-password");
 
     if (!user) {
-      return res.status(401).json({
-        message: "User not found",
-      });
+      return res.status(401).json({ message: "Pengguna tidak ditemukan" });
     }
 
     req.user = user;
     next();
   } catch (error) {
-    return res.status(401).json({
-      message: "Invalid or expired token",
-    });
+    return res.status(401).json({ message: "Token tidak valid atau kedaluwarsa" });
   }
 }
 
-function adminOnly(req, res, next) {
-  if (req.user?.role !== "admin") {
-    return res.status(403).json({
-      message: "Akses ditolak. Khusus Admin.",
-    });
-  }
-  next();
+function authorizeRoles(...roles) {
+  return (req, res, next) => {
+    if (!req.user || !roles.includes(req.user.role)) {
+      return res.status(403).json({
+        message: `Akses ditolak. Diperlukan role: ${roles.join(" / ")}`,
+      });
+    }
+    next();
+  };
 }
 
-module.exports = { authMiddleware, adminOnly };
+module.exports = { authMiddleware, authorizeRoles };

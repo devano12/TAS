@@ -1,21 +1,16 @@
 import { Navigate, Outlet } from "react-router";
+import { getStoredUser } from "../services/api";
 
-const ProtectedRoute = ({ adminOnly = false }) => {
+const ProtectedRoute = ({ allowedRoles }) => {
   const token = localStorage.getItem("token");
-
   if (!token) {
     return <Navigate to="/login" replace />;
   }
 
-  if (adminOnly) {
-    let user = {};
-    try {
-      user = JSON.parse(localStorage.getItem("user") || "{}");
-    } catch {
-      user = {};
-    }
-    if (user.role !== "admin") {
-      return <Navigate to="/pos" replace />;
+  if (allowedRoles && allowedRoles.length > 0) {
+    const user = getStoredUser();
+    if (!allowedRoles.includes(user.role)) {
+      return <Navigate to="/dashboard" replace />;
     }
   }
 

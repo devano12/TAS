@@ -1,11 +1,12 @@
 {
-  "name": "s1ti-pos-backend",
+  "name": "siakad-pbp-backend",
   "version": "1.0.0",
-  "description": "Backend REST API untuk S1TI POS Web (TAS)",
+  "description": "Backend RESTful API SIAKAD (Tugas Rancang PBP 2026 - FTI UKSW)",
   "main": "server.js",
   "scripts": {
     "dev": "nodemon server.js",
-    "start": "node server.js"
+    "start": "node server.js",
+    "seed": "node seed.js"
   },
   "type": "commonjs",
   "dependencies": {

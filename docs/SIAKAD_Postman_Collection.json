@@ -1,0 +1,106 @@
+{
+  "info": {
+    "name": "SIAKAD FTI UKSW — PBP 2026 API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "Login Admin",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@siakad.test\",\n  \"password\": \"password123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Current User (/me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Data Master (8 Modul)",
+      "item": [
+        { "name": "GET Users", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/users" } },
+        { "name": "GET Fakultas", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/fakultas" } },
+        {
+          "name": "POST Fakultas",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/fakultas",
+            "body": { "mode": "raw", "raw": "{\n  \"kode\": \"FKIP\",\n  \"nama\": \"Fakultas Keguruan dan Ilmu Pendidikan\"\n}" }
+          }
+        },
+        { "name": "GET Prodi", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/prodi" } },
+        { "name": "GET Mahasiswa", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/mahasiswa" } },
+        { "name": "GET Dosen", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/dosen" } },
+        { "name": "GET Mata Kuliah", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/mata-kuliah" } },
+        { "name": "GET Periode", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/periode" } },
+        { "name": "GET Jadwal", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/jadwal" } }
+      ]
+    },
+    {
+      "name": "3. Proses Akademik",
+      "item": [
+        { "name": "GET KST", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/kst" } },
+        {
+          "name": "POST KST",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/kst",
+            "body": { "mode": "raw", "raw": "{\n  \"mahasiswa_id\": \"<ID_MAHASISWA>\",\n  \"jadwal_id\": \"<ID_JADWAL>\"\n}" }
+          }
+        },
+        { "name": "GET Tugas", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/tugas" } },
+        {
+          "name": "POST Submit Tugas",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/tugas/<ID_TUGAS>/submit",
+            "body": { "mode": "raw", "raw": "{\n  \"mahasiswa_id\": \"<ID_MAHASISWA>\",\n  \"link_jawaban\": \"https://github.com/devano12/TAS\",\n  \"catatan\": \"Tugas selesai\",\n  \"skor\": 90\n}" }
+          }
+        },
+        { "name": "GET Nilai", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/nilai" } },
+        {
+          "name": "POST Input Nilai",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/nilai",
+            "body": { "mode": "raw", "raw": "{\n  \"kst_id\": \"<ID_KST>\",\n  \"nilai_tugas\": 90,\n  \"nilai_uts\": 85,\n  \"nilai_uas\": 88\n}" }
+          }
+        }
+      ]
+    }
+  ]
+}
