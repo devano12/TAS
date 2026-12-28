@@ -1,7 +1,7 @@
 # SIAKAD FTI UKSW — Tugas Rancang PBP 2026
 
 Aplikasi **Sistem Informasi Akademik (SIAKAD)** berbasis web dengan arsitektur terpisah antara **Frontend (React + Vite + Tailwind CSS)** dan **Backend (Express.js + MongoDB Atlas + JWT)**.
-Dan ini merupakn Kloning dari tugas 9-11
+Dan ini merupakan kelanjutan dari tugas 9-11.
 
 ## Anggota Kelompok
 1. **Devano Saputra** — `672023039`
